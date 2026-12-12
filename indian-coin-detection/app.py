@@ -2,12 +2,13 @@ from flask import Flask, request, render_template, jsonify
 import requests
 import cv2
 import numpy as np
+import os
 
 app = Flask(__name__)
 
 # Roboflow API endpoint and key
 API_URL = "https://detect.roboflow.com/coin-detection-948ts/1"
-API_KEY = "8zyjP9CboCunG1Rf0seX"
+API_KEY = os.environ.get("ROBOFLOW_API_KEY")
 
 # Coin values based on class names
 COIN_VALUES = {
@@ -47,6 +48,10 @@ def aboutxyz():
 # Route to process uploaded or captured images
 @app.route("/detect_coins", methods=["POST"])
 def detect_coins():
+    if not API_KEY:
+        app.logger.error("ROBOFLOW_API_KEY is not configured")
+        return jsonify({"error": "Coin detection service is not configured"}), 503
+
     if "file" not in request.files:
         return jsonify({"error": "No file uploaded"}), 400
 

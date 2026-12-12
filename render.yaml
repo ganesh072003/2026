@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: coin-detection-2026
+    runtime: python
+    plan: free
+    rootDir: indian-coin-detection
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: ROBOFLOW_API_KEY
+        sync: false
